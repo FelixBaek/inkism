@@ -498,7 +498,6 @@ fn front_matter(note: &Value, dir: &str) -> String {
     out + "---\n\n"
 }
 
-/// A mirrored file someone changed is kept beside the original before it is replaced.
 /// Drops attachments no note uses, then records the pass.
 fn finish(folder: &Path, mut manifest: Manifest) -> Result<usize> {
     let used: BTreeSet<&String> = manifest.notes.values().flat_map(|e| e.assets.iter()).collect();
@@ -520,6 +519,7 @@ fn save_manifest(folder: &Path, manifest: &Manifest) -> Result<()> {
     write_atomic(&folder.join(MANIFEST), &serde_json::to_vec_pretty(manifest)?)
 }
 
+/// A mirrored file someone changed is kept beside the original before it is replaced.
 fn keep_edited(folder: &Path, path: &str, written: &str) -> Result<()> {
     let target = folder.join(path);
     let Ok(bytes) = std::fs::read(&target) else { return Ok(()) };

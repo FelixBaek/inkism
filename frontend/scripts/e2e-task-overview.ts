@@ -41,7 +41,7 @@ try{
  const row=panel.getByRole('button',{name:'공유 초안 Markdown checklist',exact:true});await row.focus();await p.keyboard.press('Enter');await panel.waitFor({state:'detached'});await p.locator('[role=tab][aria-selected=true]').filter({hasText:'Markdown checklist'}).waitFor();
  assert.equal((await rpc('get',{id:html.id})).content,original.content);assert.equal((await rpc('get',{id:html.id})).revision,original.revision);assert.equal((await rpc('get',{id:md.id})).content,originalMd.content);assert.deepEqual(errors,[]);
  await rpc('save',{note:{title:'Bounded checklist',content:'<ul data-type="taskList">'+Array.from({length:5001},(_,i)=>`<li data-type="taskItem" data-checked="false"><p>Task ${i}</p></li>`).join('')+'</ul>',content_format:'html'}});
- await libraryTool(p,'할 일 모아보기');await finished();assert.equal(await panel.locator('li').count(),5000);await panel.getByText('할 일 5,000개까지 표시합니다. 나머지는 원문에서 확인해 주세요.',{exact:true}).waitFor();
+ await libraryTool(p,'할 일 모아보기');await finished();await panel.locator('li').nth(4999).waitFor();assert.equal(await panel.locator('li').count(),5000);await panel.getByText('할 일 5,000개까지 표시합니다. 나머지는 원문에서 확인해 주세요.',{exact:true}).waitFor();
  await p.getByRole('dialog',{name:'라이브러리 도구',exact:true}).getByRole('button',{name:'닫기',exact:true}).click();
 
  console.log('PASS task overview: pagination, duplicate/nested HTML/Markdown tasks, status/tag/text filters, locked exclusion, read failure/retry, cancellation, keyboard open, narrow layout and unchanged originals and 5000-row limit');
