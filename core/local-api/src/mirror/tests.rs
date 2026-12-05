@@ -211,6 +211,39 @@ fn unchanged_library_skips_the_pass() {
 }
 
 #[test]
+fn a_failed_pass_does_not_turn_its_own_files_into_edits() {
+    let f = fixture();
+    f.note("먼저", "본문", "markdown", json!({}));
+    // This fixture has no attachment store, so exporting the picture fails the pass.
+    let broken = f.note("그림", "![x](/api/attachments/11111111-1111-4111-8111-111111111111)", "markdown", json!({}));
+    f.handler.handle(&request("POST", "x", "/api/mirror", &json!({"action": "choose"}).to_string(), &[("Content-Type", "application/json")]));
+    assert_ne!(f.mirror.status()["error"], "");
+    assert!(f.files().contains(&"먼저.md".to_string()), "{:?}", f.files());
+    f.mirror.tick(true);
+    f.rpc(json!({"op": "patch", "id": broken, "changes": {"trashed": true}}));
+    f.command("sync");
+    assert_eq!(f.files(), ["먼저.md"]);
+}
+
+#[test]
+fn a_path_taken_over_by_another_note_is_not_kept_as_an_edit() {
+    let f = fixture();
+    let a = f.note("가", "a", "markdown", json!({}));
+    let b = f.note("나", "b", "markdown", json!({}));
+    f.command("choose");
+    for (id, title) in [(&a, "나"), (&b, "가")] {
+        let current = f.rpc(json!({"op": "get", "id": id}));
+        f.rpc(json!({"op": "patch", "id": id, "revision": current["revision"], "changes": {"title": title}}));
+    }
+    f.command("sync");
+    assert_eq!(f.files(), ["가.md", "나.md"]);
+    assert!(f.read("가.md").ends_with("b
+"));
+    assert!(f.read("나.md").ends_with("a
+"));
+}
+
+#[test]
 fn path_helpers() {
     assert_eq!(segment("a/b:c*?  d. ", "x"), "a b c d");
     assert_eq!(segment("...", "x"), "x");
