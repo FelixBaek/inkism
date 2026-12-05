@@ -20,9 +20,9 @@
 
 | 테스트 | 결과 |
 |---|---|
-| 프런트 스크립트 테스트(`npm run test:unit`) | 73개 중 72개 통과. 화면 캡처 도우미 테스트 1개는 설치된 Chrome에서 실패 |
+| 프런트 스크립트 테스트(`npm run test:unit`) | 73개 중 72개 통과. 실패하던 화면 캡처 도우미 테스트 1개는 고친 뒤 따로 돌려 통과 |
 | 번역 검사(`npm run test:i18n`) | 통과 |
-| 브라우저 테스트(`npm run test:browser`) | 86개 중 84개 통과. 실패 2개는 이 PC 환경 때문(table-quality: Windows 줄바꿈, backup-stream: Python 없음) |
+| 브라우저 테스트(`npm run test:browser`) | 86개 중 84개 통과. 실패하던 2개(table-quality: Windows 클립보드 줄바꿈, backup-stream: `python3` 명령 없음)는 테스트를 고친 뒤 따로 돌려 통과. backup-stream은 `INKISM_TEST_PYTHON`으로 Python 경로를 줌 |
 | local-api Rust 테스트 | 130개 통과 |
 
 엔진·동기화·런타임의 Rust 테스트와 암호화 빌드 테스트는 이 PC에서 돌리지 않았고, CI의 Windows 작업에서 통과합니다.
@@ -99,7 +99,7 @@
 | 발표 모드, 발표 HTML 내보내기 | ✅ 운영중 | 자동 브라우저 테스트 통과(presentation, presentation-export) |
 | PDF 보기, 각주 | ✅ 운영중 | 자동 브라우저 테스트 통과(footnote-navigation, document-tools) |
 | 명령 팔레트, 단축키 바꾸기 | ✅ 운영중 | 자동 브라우저 테스트 통과(discovery-commands, command-history) |
-| CSV 도구 | 🟢 구현됨 | 자동 테스트(table-quality)가 이 PC에서는 줄바꿈 차이로 실패. CI(Linux)에서는 통과 |
+| CSV 도구 | ✅ 운영중 | 자동 테스트(table-quality)가 이 PC에서도 통과 |
 | 테마(밝게·어둡게·직접 만들기) | ✅ 운영중 | 자동 브라우저 테스트 통과(custom-theme) |
 | 플러그인(JSON, 실행형) | ✅ 운영중 | 자동 브라우저 테스트 통과(plugins, executable-plugin) |
 | 언어(한국어, 영어, 중국어, 일본어) | ✅ 운영중 | 번역 검사 통과(2,422개 문구가 세 언어 모두 번역됨) |
@@ -137,7 +137,7 @@
 |---|---|---|
 | 기기 간 암호화 동기화 | ⚙️ 설정 필요 | 릴레이 서버 주소·토큰 필요. 현재 미설정 |
 | 서버 버전 기록 | ⚙️ 설정 필요 | 동기화 필요 |
-| 저장소 암호화(SQLCipher + DPAPI) | 🖥️ 앱 전용 | 암호화 빌드에서만. 개발 서버는 비암호화로 확인 |
+| 저장소 암호화(SQLCipher + DPAPI) | ✅ 운영중 | 암호화 빌드에서만. CI가 만든 Windows 앱을 설치해 확인: 새 저장소 파일이 일반 SQLite 머리말이 아니고 키 파일이 함께 생김. 그 앱 창에서 쓴 노트가 앱을 껐다 켠 뒤에도 남음 |
 | 암호화 사본 만들기, 다른 저장소 열기 | 🖥️ 앱 전용 | |
 | 노트별 비밀번호 금고 | ✅ 운영중 | 금고 만들기, 노트 보관, 해제 확인 |
 | 금고 노트 모두 해제, 금고 삭제 | ✅ 운영중 | 2026-12-06 추가. 설정 › 앱 잠금. 금고 노트가 일반 노트로 돌아오고 금고가 없어지는 것 확인 |
