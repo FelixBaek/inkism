@@ -114,7 +114,8 @@ export interface StoreValue {
   stats: Stats | null;
   addNotebook: (parent?: Notebook) => Promise<void>;
   renameNotebook: (nb: Notebook) => Promise<void>;
-  removeNotebook: (nb: Pick<Notebook, "id" | "name">, confirmed?: boolean) => Promise<void>;
+  /** 폴더를 휴지통으로 보낸다. permanent면 (이미 지운 폴더를) 영구 삭제한다. */
+  removeNotebook: (nb: Pick<Notebook, "id" | "name">, confirmed?: boolean, permanent?: boolean) => Promise<void>;
   defaults: Defaults;
   toggleDefaultNotebook: (nb: Notebook) => void;
   toggleDefaultTag: (name: string) => void;
@@ -2135,22 +2136,31 @@ export function StoreProvider({ children }: Readonly<{ children: React.ReactNode
   );
 
   const removeNotebook = useCallback(
-    async (nb: Pick<Notebook, "id" | "name">, confirmed = false) => {
+    async (nb: Pick<Notebook, "id" | "name">, confirmed = false, permanent = false) => {
       const ok =
         confirmed ||
-        (await confirm({
-          title: t("폴더 삭제"),
-          message: t('"{name}" 폴더를 삭제할까요? 노트는 삭제되지 않습니다.', { name: nb.name }),
-          confirmLabel: t("삭제"),
-          danger: true,
-        }));
+        (await confirm(
+          permanent
+            ? {
+                title: t("폴더 영구 삭제"),
+                message: t('"{name}" 폴더를 영구 삭제할까요? 노트는 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.', { name: nb.name }),
+                confirmLabel: t("영구 삭제"),
+                danger: true,
+              }
+            : {
+                title: t("폴더 삭제"),
+                message: t('"{name}" 폴더를 휴지통으로 보낼까요? 노트는 삭제되지 않고, 지운 노트 보기에서 폴더를 복원할 수 있습니다.', { name: nb.name }),
+                confirmLabel: t("삭제"),
+                danger: true,
+              },
+        ));
       if (!ok || !(await flushNow())) return;
       const current = draftRef.current,
         revision = current?.revision;
       savingRef.current = true;
       setSaveState("saving");
       try {
-        const response = await api.deleteNotebook(
+        const response = await (permanent ? api.deleteNotebook : api.trashNotebook)(
           nb.id,
           current?.isNew ? undefined : current?.id,
           current?.isNew ? undefined : revision,
@@ -2158,8 +2168,9 @@ export function StoreProvider({ children }: Readonly<{ children: React.ReactNode
         const summary = response.current,
           d = draftRef.current;
         if (summary && d?.id === summary.id) {
+          // 휴지통으로 보낸 폴더는 노트의 소속을 지우지 않는다: 복원하면 노트가 그 폴더로 돌아온다.
           await adoptMetadataSummary(d, summary, revision!, {
-            notebook_id: d.notebook_id === nb.id ? null : d.notebook_id,
+            notebook_id: permanent && d.notebook_id === nb.id ? null : d.notebook_id,
           });
         } else if (d?.isNew && d.notebook_id === nb.id) {
           draftRef.current = { ...d, notebook_id: null };
@@ -2214,7 +2225,7 @@ export function StoreProvider({ children }: Readonly<{ children: React.ReactNode
         }
       }
       // 지운 폴더(엔진 schema 13): 하위의 지운 폴더는 delete_notebook이 함께 지운다.
-      for (const nb of await rpc<{ id: string; name: string }[]>("trashed_notebooks")) await removeNotebook(nb, true);
+      for (const nb of await rpc<{ id: string; name: string }[]>("trashed_notebooks")) await removeNotebook(nb, true, true);
     } catch (e) {
       await showError(t("지운 노트 비우기 실패"), e instanceof Error ? e.message : t("알 수 없는 오류"));
     } finally {

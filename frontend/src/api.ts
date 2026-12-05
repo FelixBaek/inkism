@@ -310,6 +310,11 @@ export const api = {
   setNotebookIcon: (id: string, icon: string | null) => rpc<unknown>("notebook_icon_set", { id, icon }),
   deleteNotebook: (id: string, current_id?: string, current_revision?: number) =>
     rpc<{ deleted: boolean; current: Summary | null }>("delete_notebook", { id, current_id, current_revision }),
+  /** 폴더와 하위 폴더를 휴지통으로. 노트와 폴더 소속은 그대로 남는다. */
+  trashNotebook: (id: string, current_id?: string, current_revision?: number) =>
+    rpc<{ trashed: string[]; current: Summary | null }>("trash_notebook", { id, current_id, current_revision }),
+  restoreNotebook: (id: string) => rpc<{ restored: string[] }>("restore_notebook", { id }),
+  trashedNotebooks: () => rpc<TrashedNotebook[]>("trashed_notebooks"),
 
   changeTag: (name: string, replacement: string | null, current_id?: string, current_revision?: number) =>
     rpc<{ updated: number; current: Summary | null }>("change_tag", {
@@ -426,3 +431,4 @@ export function summaryOf(note: Note): Summary {
   return { ...rest, preview: note.text.slice(0, 180) };
 }
 export type TrashDays = 7 | 30 | 90 | null;
+export type TrashedNotebook = { id: string; name: string; deleted_at: number };

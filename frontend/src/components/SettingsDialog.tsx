@@ -36,9 +36,22 @@ import { EditorZoom } from "./EditorZoom";
 import { EditorSettings } from "./EditorSettings";
 import { PortableLibrarySettings } from "./PortableLibrarySettings";
 import { MirrorSettings } from "./MirrorSettings";
+import { saveFile } from "../lib/save-file";
 import { PluginSettings } from "./PluginSettings";
 import { parseWrap } from "./EditorPane";
 import "./SettingsDialog.css";
+
+/** 설정 › 백업: 첨부 없는 노트 JSON(`GET /api/export`)을 파일로 저장한다. */
+async function exportJson(s: ReturnType<typeof useStore>) {
+  try {
+    if (!(await s.flushNow())) return;
+    const response = await fetch("/api/export");
+    if (!response.ok) throw new Error((await response.json().catch(() => null))?.error || String(response.status));
+    await saveFile(await response.blob(), `inkism-notes-${new Date().toISOString().slice(0, 10)}.json`);
+  } catch (e) {
+    await s.showError(t("JSON 내보내기 실패"), e instanceof Error ? e.message : String(e));
+  }
+}
 
 type Section = "ai" | "agent" | "general" | "editor" | "plugins" | "sync" | "backup" | "import" | "look" | "photo" | "lock" | "about";
 const SECTIONS: { id: Section; label: string; icon: LucideIcon }[] = [
@@ -254,6 +267,11 @@ export function SettingsDialog() {
                     aria-label={t("노트·첨부파일 백업 다운로드")}
                   >
                     <Download size={14} aria-hidden /> {t("노트·첨부파일 백업 다운로드")}
+                  </button>
+                </Card>
+                <Card title={t("노트만 JSON으로 내려받기")} desc={t("첨부파일 없이 노트와 폴더·태그만 JSON 파일 하나로 내려받습니다. 다른 도구로 옮기거나 직접 열어 볼 때 씁니다.")}>
+                  <button type="button" className="btn" onClick={() => void exportJson(s)}>
+                    <Download size={14} aria-hidden /> {t("JSON 내려받기")}
                   </button>
                 </Card>
                 <Card title={t("백업 복원")} desc={t("내려받은 백업 파일(.zip, .json)에서 노트를 되살립니다.")}>
