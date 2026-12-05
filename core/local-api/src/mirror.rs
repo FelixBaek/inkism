@@ -302,17 +302,25 @@ impl Mirror {
         // Gone, hidden or moved notes leave their old file.
         let stale: Vec<String> = manifest.notes.iter().filter(|(id, e)| paths.get(id.as_str()) != Some(&e.path)).map(|(id, _)| id.clone()).collect();
         for id in stale {
-            let entry = manifest.notes.remove(&id).unwrap();
-            // A case-only rename is the same file on Windows; the write below replaces it.
-            let reused = paths.values().any(|p| p.eq_ignore_ascii_case(&entry.path));
-            if !reused {
-                remove_owned(folder, &entry.path, &entry.sha256)?;
-            } else {
-                keep_edited(folder, &entry.path, &entry.sha256)?;
-            }
+            // Checked against the old owner's digest here: another note may take this path below,
+            // and a file left behind would then look like someone's edit.
+            let entry = &manifest.notes[&id];
+            remove_owned(folder, &entry.path, &entry.sha256)?;
+            manifest.notes.remove(&id);
         }
 
-        for note in &visible {
+        // A pass that fails part-way still records what it wrote, or the next pass would take
+        // its own files for edits.
+        let written = self.write_notes(folder, &visible, &paths, &moved, &mut manifest);
+        if written.is_err() {
+            let _ = save_manifest(folder, &manifest);
+        }
+        written?;
+        finish(folder, manifest)
+    }
+
+    fn write_notes(&self, folder: &Path, visible: &[&Value], paths: &BTreeMap<&str, String>, moved: &BTreeSet<String>, manifest: &mut Manifest) -> Result<()> {
+        for note in visible {
             let id = note["id"].as_str().unwrap();
             let path = &paths[id];
             let current = manifest.notes.get(id).is_some_and(|e| {
@@ -366,20 +374,7 @@ impl Mirror {
                 },
             );
         }
-
-        let used: BTreeSet<&String> = manifest.notes.values().flat_map(|e| e.assets.iter()).collect();
-        let unused: Vec<String> = manifest.attachments.keys().filter(|id| !used.contains(id)).cloned().collect();
-        for id in unused {
-            let path = manifest.attachments.remove(&id).unwrap();
-            let _ = std::fs::remove_file(folder.join(&path));
-        }
-        let _ = std::fs::remove_dir(folder.join(ASSET_DIR));
-        let readme = folder.join(README);
-        if !readme.exists() {
-            write_atomic(&readme, "Inkism Markdown 미러\n\n이 폴더는 Inkism이 자동으로 쓰는 읽기 전용 사본입니다. 다른 도구와 AI가 노트를 읽는 용도입니다.\n여기서 고친 내용은 Inkism에 반영되지 않습니다. 고친 파일은 다음 갱신 때 '(수정본 …)' 이름으로 따로 남고 원래 이름에는 Inkism의 내용이 다시 쓰입니다.\n지운 노트와 잠긴 노트는 쓰지 않습니다. 서식 노트는 Markdown으로 바꿔 쓰므로 일부 서식은 빠집니다.\n이 폴더는 암호화되지 않습니다.\n".as_bytes())?;
-        }
-        write_atomic(&folder.join(MANIFEST), &serde_json::to_vec_pretty(&manifest)?)?;
-        Ok(manifest.notes.len())
+        Ok(())
     }
 
     fn export_asset(&self, folder: &Path, id: &str) -> Result<String> {
@@ -504,6 +499,27 @@ fn front_matter(note: &Value, dir: &str) -> String {
 }
 
 /// A mirrored file someone changed is kept beside the original before it is replaced.
+/// Drops attachments no note uses, then records the pass.
+fn finish(folder: &Path, mut manifest: Manifest) -> Result<usize> {
+    let used: BTreeSet<&String> = manifest.notes.values().flat_map(|e| e.assets.iter()).collect();
+    let unused: Vec<String> = manifest.attachments.keys().filter(|id| !used.contains(id)).cloned().collect();
+    for id in unused {
+        let path = manifest.attachments.remove(&id).unwrap();
+        let _ = std::fs::remove_file(folder.join(&path));
+    }
+    let _ = std::fs::remove_dir(folder.join(ASSET_DIR));
+    let readme = folder.join(README);
+    if !readme.exists() {
+        write_atomic(&readme, "Inkism Markdown 미러\n\n이 폴더는 Inkism이 자동으로 쓰는 읽기 전용 사본입니다. 다른 도구와 AI가 노트를 읽는 용도입니다.\n여기서 고친 내용은 Inkism에 반영되지 않습니다. 고친 파일은 다음 갱신 때 '(수정본 …)' 이름으로 따로 남고 원래 이름에는 Inkism의 내용이 다시 쓰입니다.\n지운 노트와 잠긴 노트는 쓰지 않습니다. 서식 노트는 Markdown으로 바꿔 쓰므로 일부 서식은 빠집니다.\n이 폴더는 암호화되지 않습니다.\n".as_bytes())?;
+    }
+    save_manifest(folder, &manifest)?;
+    Ok(manifest.notes.len())
+}
+
+fn save_manifest(folder: &Path, manifest: &Manifest) -> Result<()> {
+    write_atomic(&folder.join(MANIFEST), &serde_json::to_vec_pretty(manifest)?)
+}
+
 fn keep_edited(folder: &Path, path: &str, written: &str) -> Result<()> {
     let target = folder.join(path);
     let Ok(bytes) = std::fs::read(&target) else { return Ok(()) };
