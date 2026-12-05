@@ -61,6 +61,8 @@ class InputTest(unittest.TestCase):
         self.assertEqual(list(w.evidence_paths("Ran python3 tools/inkism-cli.mjs. See frontend/src/app.js:120.")),
                          ["tools/inkism-cli.mjs", "frontend/src/app.js"])
         self.assertEqual(list(w.evidence_paths("release notes for origin/main..HEAD; ran it")), [])
+        self.assertEqual(list(w.evidence_paths("tools/a.py의 새 테스트, frontend/src/app.js를 확인. 문서/안내.md")),
+                         ["tools/a.py", "frontend/src/app.js", "문서/안내.md"])
 
     def test_an_unknown_range_head_fails_instead_of_skipping(self):
         with self.assertRaises(SystemExit):

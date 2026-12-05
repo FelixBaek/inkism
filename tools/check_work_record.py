@@ -65,6 +65,7 @@ def resolve_range(text):
 def evidence_paths(line):
     for word in line.split():
         word = re.sub(r":\d+(?:[-,]\d+)*$", "", word.strip("`'\"()[],;").rstrip(".:!?"))  # sentence end, path:line
+        word = re.sub(r"(?<=[A-Za-z0-9])[가-힣]+$", "", word)  # a Korean particle written onto the path: "a/b.rs의"
         if "://" not in word and ".." not in word and PATH.fullmatch(word) and "." in word.rsplit("/", 1)[1].strip("."):
             yield word
 
