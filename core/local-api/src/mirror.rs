@@ -90,7 +90,7 @@ fn now_ms() -> i64 {
 }
 
 fn write_atomic(path: &Path, data: &[u8]) -> Result<()> {
-    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("file");
+    let name = path.file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("file");
     let temp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
     let result = std::fs::File::create(&temp).and_then(|mut f| {
         f.write_all(data)?;
@@ -526,7 +526,7 @@ fn keep_edited(folder: &Path, path: &str, written: &str) -> Result<()> {
     if !written.is_empty() && digest(&bytes) == written {
         return Ok(());
     }
-    let stem = target.file_stem().and_then(|s| s.to_str()).unwrap_or("note").to_owned();
+    let stem = target.file_stem().and_then(std::ffi::OsStr::to_str).unwrap_or("note").to_owned();
     for n in 0..1000 {
         let stamp = iso(&json!(now_ms())).as_str().unwrap_or("").replace([':', '.'], "-");
         let copy = target.with_file_name(format!("{stem} (수정본 {stamp}{}).md", if n == 0 { String::new() } else { format!(" {n}") }));

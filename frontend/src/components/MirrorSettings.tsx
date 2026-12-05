@@ -11,7 +11,7 @@ async function mirrorApi(action?: string): Promise<Status> {
 }
 
 /** 설정 › 백업: 노트를 .md 파일로 한 폴더에 계속 맞춰 쓰는 읽기 전용 사본. 폴더는 호스트의 선택창으로만 고른다. */
-export function MirrorSettings({beforeAction}: {beforeAction: () => Promise<boolean>}) {
+export function MirrorSettings({beforeAction}: Readonly<{beforeAction: () => Promise<boolean>}>) {
   const [status, setStatus] = useState<Status | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => { mirrorApi().then(setStatus).catch(e => setError(String(e.message || e))); }, []);
   const run = async (action: string) => {
