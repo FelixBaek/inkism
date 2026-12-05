@@ -24,7 +24,8 @@ try{
  const button=dialog.getByRole('button',{name:'노트·첨부파일 백업 다운로드',exact:true});await button.focus();await button.press('Enter');
  const download=await downloadPromise;assert.equal(await download.failure(),null);
  const file=path.join(temporary,'backup.zip');await download.saveAs(file);
- execFileSync('python3',['-c',`import sys,json,zipfile
+ // INKISM_TEST_PYTHON: Windows에는 python3 명령이 없을 수 있다.
+ execFileSync(process.env.INKISM_TEST_PYTHON||'python3',['-c',`import sys,json,zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
  assert z.testzip() is None
  notes=json.loads(z.read('notes.json'))

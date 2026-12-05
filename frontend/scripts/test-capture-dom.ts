@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {chromium} from './browser-env.ts';
 import {captureDOM} from './capture-dom.ts';
 const dir=await mkdtemp(join(tmpdir(),'inkism-dom-helper-'));
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-features=IsolateSandboxedIframes']}); // 설치형 Chrome은 이 기능이 켜진 채로 about:blank의 sandbox iframe을 열면 창을 닫는다
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
  await page.setContent('<style>dialog::backdrop{background:rgba(0,0,0,.4)}.hidden{display:none}</style><input aria-label="synthetic" value="SYNTHETIC"><span class="hidden">EXCLUDED</span><iframe title="sandbox fixture" sandbox="" srcdoc="<p>FRAME FIXTURE</p>"></iframe><dialog><p>VISIBLE DIALOG</p></dialog>');
