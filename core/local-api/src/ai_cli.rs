@@ -150,7 +150,9 @@ fn run(turn: &Turn, deadline: Deadline) -> Result<String, String> {
     let text = String::from_utf8_lossy(&out.join().unwrap_or_default()).trim().to_string();
     if !status.success() || text.is_empty() {
         let err = String::from_utf8_lossy(&err.join().unwrap_or_default()).into_owned();
-        let tail: String = err.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").chars().take(300).collect();
+        let last = |s: &str| s.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").chars().take(300).collect::<String>();
+        // Claude Code prints a sign-in failure on stdout and leaves stderr empty.
+        let tail = Some(last(&err)).filter(|t| !t.is_empty()).unwrap_or_else(|| last(&text));
         return Err(format!("{} 실행 실패: {}", turn.cli, if tail.is_empty() { status.to_string() } else { tail }));
     }
     Ok(text)
