@@ -38,16 +38,19 @@ export function splitFrontMatter(source: string): { title: string; tags: string[
   let key = "";
   for (const line of lines) {
     if (!line.trim() || line.trimStart().startsWith("#")) continue;
-    const item = /^\s*-\s+(.*)$/.exec(line);
-    if (item) {
-      if (key === "tags") tags.push(scalar(item[1]));
+    const indented = line.trimStart();
+    if (indented.startsWith("-") && /^\s/.test(indented.slice(1))) {
+      if (key === "tags") tags.push(scalar(indented.slice(1)));
       continue;
     }
     if (/^\s/.test(line)) continue; // 다른 키의 여러 줄 값
-    const pair = /^([A-Za-z_][\w-]*):(?:\s+(.*))?$/.exec(line);
-    if (!pair) return none; // 머리말이 아니라 구분선으로 시작한 글
-    key = pair[1].toLowerCase();
-    const value = (pair[2] ?? "").trim();
+    const colon = line.indexOf(":");
+    const name = colon < 0 ? "" : line.slice(0, colon);
+    const rest = line.slice(colon + 1);
+    // 머리말이 아니라 구분선으로 시작한 글
+    if (!/^[A-Za-z_][\w-]*$/.test(name) || (rest !== "" && !/^\s/.test(rest))) return none;
+    key = name.toLowerCase();
+    const value = rest.trim();
     if (key === "title") title = scalar(value);
     else if (key === "tags" && value) tags.push(...(value.startsWith("[") && value.endsWith("]") ? inlineList(value) : [scalar(value)]));
   }
