@@ -61,10 +61,32 @@ fn main() {
         }
         return;
     }
+    if args.first().map(String::as_str) == Some("--register-google-client") {
+        let result = user_config_dir().map_err(|e| e.to_string()).and_then(|root| security::register_google_client(&args, &root));
+        show_registration_result(&result);
+        if result.is_err() {
+            std::process::exit(1);
+        }
+        return;
+    }
     if let Err(e) = run(&args) {
         eprintln!("{e}");
         show_startup_error(&e.to_string());
         std::process::exit(1);
+    }
+}
+
+/// The app has no console on Windows, so the outcome of the registration command is shown in a dialog.
+fn show_registration_result(result: &std::result::Result<(), String>) {
+    let text = match result {
+        Ok(()) => "Google 클라이언트를 등록했습니다. 앱을 다시 열고 설정의 앱 잠금에서 Google 로그인을 켜 주세요.".to_string(),
+        Err(e) => format!("Google 클라이언트를 등록하지 못했습니다.\n\n{e}"),
+    };
+    eprintln!("{text}");
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_ICONINFORMATION, MB_OK};
+        message_box(&text, "inkism", MB_OK | if result.is_ok() { MB_ICONINFORMATION } else { MB_ICONERROR });
     }
 }
 
