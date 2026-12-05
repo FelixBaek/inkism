@@ -23,7 +23,13 @@ pub fn register_google_client(args: &[String], root: &Path) -> Result<(), String
     let mut secret = String::new();
     std::io::stdin().take(2048).read_to_string(&mut secret).map_err(|_| "비밀값을 표준 입력에서 읽지 못했습니다".to_string())?;
     let dir = root.join("Inkism");
-    register_client(&dir.join(CLIENT_CONFIG_FILE), &windows_store(dir.join(CLIENT_SECRET_FILE)), client_id, secret.trim()).map_err(|e| e.to_string())
+    register_client(&dir.join(CLIENT_CONFIG_FILE), &windows_store(dir.join(CLIENT_SECRET_FILE)), client_id, piped_secret(&secret)).map_err(|e| e.to_string())
+}
+
+/// The secret as piped in: a shell may put a byte order mark in front and a line break after.
+#[cfg(windows)]
+fn piped_secret(raw: &str) -> &str {
+    raw.trim_start_matches('﻿').trim()
 }
 
 #[cfg(not(windows))]
