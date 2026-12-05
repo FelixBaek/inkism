@@ -1,7 +1,8 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import type {WritableFolderHandle} from '../src/lib/portable-sync';
-const bundle=await build({stdin:{contents:"export * from './lib/portable-sync'; export {sha256} from './lib/portable-library';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',loader:{'.css':'empty'}});
+const bundle=await build({stdin:{contents:"export * from './lib/portable-sync'; export {sha256} from './lib/portable-library';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',loader:{'.css':'empty'}});
 const m={exports:{} as any};new Function('module','exports',bundle.outputFiles[0].text)(m,m.exports);const {writeDatabaseSnapshot,sha256}=m.exports;
 const hash=(s:string)=>sha256(new TextEncoder().encode(s));
 const disk=new Map<string,string>();let fail='',writes=0,active=0,maxActive=0;

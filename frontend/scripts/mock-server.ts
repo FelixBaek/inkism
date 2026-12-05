@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 /**
  * 테스트/개발용 프로토콜 v1 목업 엔진 + 정적 자산 서버.
  * 실제 런타임에는 Go 셸이 이 역할을 대신한다. 프런트엔드 빌드/테스트 보조 도구일 뿐이다.
@@ -324,7 +325,7 @@ function extractMultipartFile(buf, contentType) {
 // 직접 실행: node scripts/mock-server.ts [port]
 if (process.argv[1] && process.argv[1].endsWith("mock-server.ts")) {
   const port = Number(process.argv[2]) || 47831;
-  const dist = new URL("../dist", import.meta.url).pathname;
+  const dist = fileURLToPath(new URL("../dist",import.meta.url));
   const s = await startServer({ port, staticDir: fs.existsSync(dist) ? dist : null });
   console.log(`mock engine + static on http://127.0.0.1:${port} (dist: ${fs.existsSync(dist)})`);
   process.on("SIGINT", () => {

@@ -1,6 +1,7 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const bundle=await build({stdin:{contents:"export * from './lib/search-presets';export * from './lib/global-search-core';",resolveDir:new URL('../src',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'cjs'});
+const bundle=await build({stdin:{contents:"export * from './lib/search-presets';export * from './lib/global-search-core';",resolveDir:fileURLToPath(new URL('../src',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'cjs'});
 const m={exports:{}};new Function('module','exports',bundle.outputFiles[0].text)(m,m.exports);
 const {searchQuery,readSearchPresets,periodRange,dateRange,prepareSearch}=m.exports as typeof import('../src/lib/search-presets') & typeof import('../src/lib/global-search-core');
 const preset={id:'a',name:'Work',query:'needle',regex:false,period:'custom' as const,custom:['2026-10-01','2026-10-31'] as [string,string],tag:'say "hello" \\ notes',notebook:'book-1'};

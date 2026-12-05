@@ -1,8 +1,9 @@
+import {fileURLToPath} from 'node:url';
 // Disposable Rust library only. New files, safe deletion, attachment copies and metadata.
 import assert from 'node:assert/strict';import {build} from 'esbuild';import {readZipEntries} from './read-zip.ts';
 const base=process.env.INKISM_URL||'http://127.0.0.1:49324';
 const rpc=async(op:string,args={})=>{const r=await fetch(base+'/api/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...args})});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||String(r.status));return v.data;};
-const bundle=await build({stdin:{contents:"export * from './lib/portable-sync';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',loader:{'.css':'empty'}});const m={exports:{} as any};new Function('module','exports',bundle.outputFiles[0].text)(m,m.exports);const {planFolderChanges,applyFolderChanges}=m.exports;
+const bundle=await build({stdin:{contents:"export * from './lib/portable-sync';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',loader:{'.css':'empty'}});const m={exports:{} as any};new Function('module','exports',bundle.outputFiles[0].text)(m,m.exports);const {planFolderChanges,applyFolderChanges}=m.exports;
 const upload=async(file:File)=>{const f=new FormData();f.append('file',file);f.append('size',String(file.size));const r=await fetch(base+'/api/attachments',{method:'POST',body:f});const v=await r.json();if(!r.ok)throw Error(v.error);return v.data;};
 const asset=await upload(new File(['original bytes'],'photo.txt'));
 const note=await rpc('save',{note:{title:'Outside source',content:`\ufeff# Outside\r\n[file](/api/attachments/${asset.id})`,content_format:'markdown'}});

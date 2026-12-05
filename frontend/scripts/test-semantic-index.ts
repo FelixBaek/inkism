@@ -1,8 +1,9 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 
 const bundled=await build({
- stdin:{contents:"export * from './lib/semantic-index';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},
+ stdin:{contents:"export * from './lib/semantic-index';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},
  bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',
  plugins:[{name:'index-boundaries',setup(build){
   build.onLoad({filter:/[/\\]api\.ts$/},()=>({contents:'export const api=globalThis.__indexTest.api; export class RpcError extends Error {}',loader:'ts'}));

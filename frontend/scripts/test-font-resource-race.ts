@@ -1,5 +1,6 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';import {build} from 'esbuild';
-const b=await build({stdin:{contents:"export * from './lib/font-resources';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error'});
+const b=await build({stdin:{contents:"export * from './lib/font-resources';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error'});
 const pending:(()=>void)[]=[],faces=new Set();let loads=0;
 (globalThis as any).window=new EventTarget();(globalThis as any).document={documentElement:{lang:''},fonts:{add:(face:unknown)=>faces.add(face),delete:(face:unknown)=>faces.delete(face)}};
 (globalThis as any).FontFace=class {family:string;constructor(family:string){this.family=family;}load(){loads++;return new Promise(resolve=>pending.push(()=>resolve(this)));}};
