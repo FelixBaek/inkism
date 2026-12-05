@@ -162,5 +162,5 @@ try {
   await browser.close();
   for (const child of children) child.kill();
   await sleep(300);
-  rmSync(temporary, {recursive: true, force: true});
+  rmSync(temporary, {recursive: true, force: true, maxRetries: 20, retryDelay: 200}); // Windows는 끝난 프로세스의 파일을 조금 늦게 놓는다
 }
