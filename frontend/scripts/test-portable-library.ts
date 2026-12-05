@@ -1,6 +1,7 @@
+import {fileURLToPath} from 'node:url';
 import assert from "node:assert/strict";
 import { build } from "esbuild";
-const output = await build({stdin:{contents:"export * from './lib/portable-library';",resolveDir:new URL("../src/",import.meta.url).pathname,loader:"ts"},bundle:true,write:false,format:"cjs",platform:"node",logLevel:"error"});
+const output = await build({stdin:{contents:"export * from './lib/portable-library';",resolveDir:fileURLToPath(new URL("../src/",import.meta.url)),loader:"ts"},bundle:true,write:false,format:"cjs",platform:"node",logLevel:"error"});
 const module={exports:{} as any};new Function("module","exports",output.outputFiles[0].text)(module,module.exports);
 const {sha256,validatePortableManifest,restorePortableLinks,planPortableImport,applyPortablePlan}=module.exports;
 const id="12345678-1234-1234-1234-123456789012",asset="22345678-1234-1234-1234-123456789012";

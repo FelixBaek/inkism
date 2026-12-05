@@ -1,7 +1,8 @@
+import {fileURLToPath} from 'node:url';
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { chromium } from './browser-env.ts';
-const bundle=await build({stdin:{contents:"export * from './lib/writing-tools';export * from './lib/note-anchor';",resolveDir:new URL("../src/",import.meta.url).pathname,loader:"ts"},bundle:true,write:false,format:"iife",globalName:"writing",platform:"browser",logLevel:"error"});
+const bundle=await build({stdin:{contents:"export * from './lib/writing-tools';export * from './lib/note-anchor';",resolveDir:fileURLToPath(new URL("../src/",import.meta.url)),loader:"ts"},bundle:true,write:false,format:"iife",globalName:"writing",platform:"browser",logLevel:"error"});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]});
 try {
  const page=await browser.newPage();await page.setContent("<!doctype html><body></body>");await page.addScriptTag({content:bundle.outputFiles[0].text});

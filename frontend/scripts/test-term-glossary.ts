@@ -1,6 +1,7 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-const bundled = await build({ stdin: { contents: "export * from './lib/term-glossary';", resolveDir: new URL('../src/', import.meta.url).pathname, loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'error' });
+const bundled = await build({ stdin: { contents: "export * from './lib/term-glossary';", resolveDir: fileURLToPath(new URL('../src/',import.meta.url)), loader: 'ts' }, bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'error' });
 const module = { exports: {} };
 new Function('module', 'exports', bundled.outputFiles[0].text)(module, module.exports);
 const { termGlossary } = module.exports as typeof import('../src/lib/term-glossary');

@@ -1,6 +1,7 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const out=await build({stdin:{contents:"export * from './lib/portable-sync'; export {sha256} from './lib/portable-library';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',loader:{'.css':'empty'}});
+const out=await build({stdin:{contents:"export * from './lib/portable-sync'; export {sha256} from './lib/portable-library';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error',loader:{'.css':'empty'}});
 const m={exports:{} as any};new Function('module','exports',out.outputFiles[0].text)(m,m.exports);const {sha256,planFolderChanges,applyFolderChanges,readFolderHandle}=m.exports;
 const hash=async(s:string)=>sha256(new TextEncoder().encode(s));
 const id='12345678-1234-1234-1234-123456789012',aid='22345678-1234-1234-1234-123456789012',newAid='32345678-1234-1234-1234-123456789012';

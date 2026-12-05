@@ -1,6 +1,7 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const result=await build({stdin:{contents:"export {reorderMarkdownHeading} from './lib/writing-tools';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error'});
+const result=await build({stdin:{contents:"export {reorderMarkdownHeading} from './lib/writing-tools';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'cjs',platform:'node',logLevel:'error'});
 const m={exports:{} as any};new Function('module','exports',result.outputFiles[0].text)(m,m.exports);const move=m.exports.reorderMarkdownHeading;
 const nested='# Parent A\n## Child A\nbody\n# Parent B\n## Child B\nbody\n';
 assert.equal(move(nested,1,'down'),null);assert.equal(move(nested,3,'up'),null);

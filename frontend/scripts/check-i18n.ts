@@ -1,8 +1,9 @@
+import {fileURLToPath} from 'node:url';
 // Every statically known t(...) key must keep its placeholders in every locale.
 import {readFileSync,readdirSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import ts from 'typescript';
-const src=new URL('../src/',import.meta.url).pathname;
+const src=fileURLToPath(new URL('../src/',import.meta.url));
 const files=(d:string):string[]=>readdirSync(d).flatMap(f=>{const p=join(d,f);return statSync(p).isDirectory()?files(p):/\.tsx?$/.test(f)?[p]:[];});
 const keys=new Set<string>();
 function translations(expression:ts.Expression):void {

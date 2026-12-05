@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 // A synthetic API library only. Exercise actual Rust ZIP export and revisioned
 // imports through the same helper used by the folder picker.
 import assert from "node:assert/strict";
@@ -5,7 +6,7 @@ import { build } from "esbuild";
 import { readZipEntries } from "./read-zip.ts";
 const base=process.env.INKISM_URL || "http://127.0.0.1:49311";
 const rpc=async(op:string,args={})=>{const response=await fetch(base+"/api/rpc",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op,...args})});const env=await response.json();if(!response.ok || !env.ok)throw new Error(env.error || String(response.status));return env.data;};
-const output=await build({stdin:{contents:"export * from './lib/portable-library';",resolveDir:new URL("../src/",import.meta.url).pathname,loader:"ts"},bundle:true,write:false,format:"cjs",platform:"node",logLevel:"error"});const module={exports:{} as any};new Function("module","exports",output.outputFiles[0].text)(module,module.exports);const {planPortableImport,applyPortablePlan}=module.exports;
+const output=await build({stdin:{contents:"export * from './lib/portable-library';",resolveDir:fileURLToPath(new URL("../src/",import.meta.url)),loader:"ts"},bundle:true,write:false,format:"cjs",platform:"node",logLevel:"error"});const module={exports:{} as any};new Function("module","exports",output.outputFiles[0].text)(module,module.exports);const {planPortableImport,applyPortablePlan}=module.exports;
 const bytes=Buffer.from("original attachment\0\r\n한글");const form=new FormData();form.append("file",new Blob([bytes]),"photo.bin");form.append("size",String(bytes.length));const up=await fetch(base+"/api/attachments",{method:"POST",body:form});const attachment=(await up.json()).data;
 const daily=await rpc("daily_note",{date:"2026-10-12",content_format:"markdown"});
 const html=await rpc("save",{note:{title:"Rich outside",content:'<p><span style="color:red">Original</span></p>',content_format:"html"}});

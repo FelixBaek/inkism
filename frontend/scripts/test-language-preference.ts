@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
@@ -9,7 +10,7 @@ const bundle=await build({stdin:{contents:`
   import EmojiPicker from './components/toolbar/EmojiPicker';
   export {lang,preferredLanguage} from './i18n';
   export function mount(){createRoot(document.getElementById('root')).render(React.createElement(EmojiPicker,{onPick:()=>{}}));}
-`,resolveDir:new URL('../src/',import.meta.url).pathname,loader:'tsx'},bundle:true,write:false,format:'iife',globalName:'languageTest',platform:'browser',logLevel:'silent'});
+`,resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'tsx'},bundle:true,write:false,format:'iife',globalName:'languageTest',platform:'browser',logLevel:'silent'});
 const labels=['표정','사람과 신체','동물','음식','활동','여행','사물','기호','국기'];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
 try {

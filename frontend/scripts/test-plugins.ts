@@ -1,7 +1,8 @@
+import {fileURLToPath} from 'node:url';
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-const bundle = await build({ stdin: { contents: "export * from './lib/plugins';", resolveDir: new URL("../src/", import.meta.url).pathname, loader: "ts" }, bundle: true, write: false, format: "cjs", platform: "node", logLevel: "error" });
+const bundle = await build({ stdin: { contents: "export * from './lib/plugins';", resolveDir: fileURLToPath(new URL("../src/",import.meta.url)), loader: "ts" }, bundle: true, write: false, format: "cjs", platform: "node", logLevel: "error" });
 const module = { exports: {} as Record<string, unknown> };
 new Function("module", "exports", bundle.outputFiles[0].text)(module, module.exports);
 const validatePlugin = module.exports.validatePlugin as (input: unknown) => { id: string };

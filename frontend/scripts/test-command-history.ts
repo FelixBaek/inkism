@@ -1,7 +1,8 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from './browser-env.ts';
-const bundle=await build({stdin:{contents:"export * from './lib/command-history';export * from './lib/app-commands';",resolveDir:new URL('../src/',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,format:'iife',globalName:'commands',platform:'browser',logLevel:'silent'});
+const bundle=await build({stdin:{contents:"export * from './lib/command-history';export * from './lib/app-commands';",resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'commands',platform:'browser',logLevel:'silent'});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
 try{
  const page=await browser.newPage();await page.route('http://localhost/history-test',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'}));await page.goto('http://localhost/history-test');await page.addScriptTag({content:bundle.outputFiles[0].text});
