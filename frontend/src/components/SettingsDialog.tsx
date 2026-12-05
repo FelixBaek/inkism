@@ -35,6 +35,7 @@ import { usePref } from "../lib/pref";
 import { EditorZoom } from "./EditorZoom";
 import { EditorSettings } from "./EditorSettings";
 import { PortableLibrarySettings } from "./PortableLibrarySettings";
+import { MirrorSettings } from "./MirrorSettings";
 import { PluginSettings } from "./PluginSettings";
 import { parseWrap } from "./EditorPane";
 import "./SettingsDialog.css";
@@ -243,6 +244,7 @@ export function SettingsDialog() {
             {section === "sync" && <><SyncSettings /><SyncSettings part="storage" /></>}
             {section === "backup" && (
               <>
+                <MirrorSettings beforeAction={() => s.flushNow()} />
                 <PortableLibrarySettings beforeAction={() => s.flushNow()} onApplied={async () => { s.refreshList(); await s.refreshMeta(); window.dispatchEvent(new Event("inkism-sync-check")); window.dispatchEvent(new Event("inkism-knowledge-changed")); }} />
                 <Card title={t("백업 내려받기")} desc={t("모든 노트와 첨부파일을 한 파일로 내려받습니다.")}>
                   <button
