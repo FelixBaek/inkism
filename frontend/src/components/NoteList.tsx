@@ -29,6 +29,7 @@ import { openInNewTab } from "./NoteTabs";
 import {
   ArchiveTabs,
   TrashRetention,
+  TrashedNotebooks,
   TrashSelectionDialog,
   trashLabel,
   useTrashPurge,
@@ -192,6 +193,7 @@ export function NoteList() {
         <div className="list-shelf">
           <ArchiveTabs />
           {trash && <TrashRetention days={retention} onChange={setRetention} />}
+          {trash && <TrashedNotebooks />}
         </div>
       )}
       <p className="list-info">

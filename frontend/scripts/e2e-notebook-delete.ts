@@ -42,7 +42,7 @@ try{
  let entered,release;
  const held=new Promise(r=>entered=r);
  if(process.env.INKISM_EXPECT_BROKEN!=='1')await page.route('**/api/rpc',async route=>{
-  if(route.request().postDataJSON().op==='delete_notebook'){
+  if(route.request().postDataJSON().op==='trash_notebook'){
    const response=await route.fetch();
    await new Promise(r=>{release=r;entered();});return route.fulfill({response});
   }
@@ -65,10 +65,13 @@ try{
   console.log('REPRODUCED: deleting the notebook leaves the open draft unable to save');
  }else{
   await page.waitForFunction(()=>document.querySelector('.status-save')?.classList.contains('ok'));
-  const saved=await rpc('get',{id:note.id});assert.equal(saved.notebook_id,null);assert.ok(saved.content.includes('삭제후편집'));assert.ok(saved.content.includes('삭제중입력'));
+  const saved=await rpc('get',{id:note.id});assert.equal(saved.notebook_id,nb.id,'a trashed folder keeps its notes');assert.deepEqual((await rpc('trashed_notebooks')).map(x=>x.id),[nb.id]);assert.ok(saved.content.includes('삭제후편집'));assert.ok(saved.content.includes('삭제중입력'));
   assert.equal(saved.content,'삭제후편집 삭제중입력 '+content);
-  assert.ok(saved.revision>=note.revision+2);
+  assert.ok(saved.revision>=note.revision+1);
+  // 지운 노트 보기의 지운 폴더에서 복원하면 폴더와 노트 소속이 돌아온다.
+  await rpc('restore_notebook',{id:nb.id});
+  assert.ok((await rpc('notebooks')).some(x=>x.id===nb.id));assert.equal((await rpc('get',{id:note.id})).notebook_id,nb.id);
   assert.deepEqual(errors,[]);
-  console.log('PASS: deleting a notebook preserves its open source draft and subsequent save');
+  console.log('PASS: trashing a notebook preserves its open source draft, its notes and a later save');
  }
 }finally{await browser.close();}

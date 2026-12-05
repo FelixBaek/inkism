@@ -11,6 +11,7 @@ import crypto from "node:crypto";
 export function createMockEngine() {
   const notes = new Map(); // id -> Note
   const notebooks = [];
+  const trashedNotebooks = [];
   const historyByNote = new Map(); // id -> entries[]
   const indexJobs = []; // 색인 지연 시뮬레이션용
   let trashDays = null;
@@ -152,9 +153,22 @@ export function createMockEngine() {
     delete_notebook: ({ id }) => {
       const i = notebooks.findIndex((x) => x.id === id);
       if (i >= 0) notebooks.splice(i, 1);
+      const j = trashedNotebooks.findIndex((x) => x.id === id);
+      if (j >= 0) trashedNotebooks.splice(j, 1);
       for (const n of notes.values()) if (n.notebook_id === id) n.notebook_id = null;
       return { deleted: true };
     },
+    trash_notebook: ({ id }) => {
+      const i = notebooks.findIndex((x) => x.id === id);
+      if (i >= 0) trashedNotebooks.push({ ...notebooks.splice(i, 1)[0], deleted_at: Date.now() });
+      return { trashed: [id], notes: 0, current: null };
+    },
+    restore_notebook: ({ id }) => {
+      const i = trashedNotebooks.findIndex((x) => x.id === id);
+      if (i >= 0) notebooks.push(trashedNotebooks.splice(i, 1)[0]);
+      return { restored: [id] };
+    },
+    trashed_notebooks: () => trashedNotebooks,
     tags: () => {
       const counts = new Map();
       for (const n of notes.values()) {

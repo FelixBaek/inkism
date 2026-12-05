@@ -1,6 +1,6 @@
 /** 보관함 화면(Figma 07·08): 보관한 노트/지운 노트 탭, 지운 노트 자동 삭제 기간, 지운 시각 표시, 여러 노트 정리 창. */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { api, type TrashDays } from "../api";
+import { api, type TrashDays, type TrashedNotebook } from "../api";
 import { useStore } from "../store";
 import { t } from "../i18n";
 import { X } from "../icons";
@@ -117,6 +117,66 @@ export function TrashRetention({ days, onChange }: Readonly<{ days: TrashDays; o
         ))}
       </div>
     </div>
+  );
+}
+
+/** 지운 노트 보기의 지운 폴더: 복원하면 하위 폴더와 노트 소속이 그대로 돌아온다. */
+export function TrashedNotebooks() {
+  const s = useStore();
+  const [items, setItems] = useState<TrashedNotebook[]>([]);
+  const [busy, setBusy] = useState(false);
+  const load = () => api.trashedNotebooks().then(setItems, () => setItems([]));
+  // 폴더 목록이 바뀌면(삭제·복원·동기화) 다시 읽는다.
+  useEffect(() => {
+    void load();
+  }, [s.notebooks]);
+  const run = async (work: () => Promise<unknown>) => {
+    setBusy(true);
+    try {
+      await work();
+    } catch (e) {
+      await s.showError(t("지운 폴더"), e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+      await load();
+    }
+  };
+  if (!items.length) return null;
+  return (
+    <section className="trashed-notebooks" aria-label={t("지운 폴더")}>
+      <h3>{t("지운 폴더")}</h3>
+      <ul>
+        {items.map((nb) => (
+          <li key={nb.id}>
+            <span className="trashed-notebook-name" title={nb.name}>
+              {nb.name}
+            </span>
+            <button
+              type="button"
+              className="btn btn-small"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await api.restoreNotebook(nb.id);
+                  await s.refreshMeta();
+                  s.refreshList();
+                })
+              }
+            >
+              {t("복원")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-small btn-ghost danger-text"
+              disabled={busy}
+              onClick={() => void run(() => s.removeNotebook(nb, false, true))}
+            >
+              {t("영구 삭제")}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

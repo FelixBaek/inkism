@@ -1,6 +1,5 @@
 {
   "이 기기에서 지운 지 {days}일이 지난 노트를 자동으로 영구 삭제합니다. 보관한 노트는 지우지 않습니다. 영구 삭제한 노트는 복원할 수 없습니다.": "On this device, automatically delete notes permanently {days} days after they were deleted. Archived notes are kept. Permanently deleted notes cannot be restored.",
-  "\"{name}\" 폴더를 삭제할까요? 노트는 삭제되지 않습니다.": "Delete the folder \"{name}\"? Notes won't be deleted.",
   "\"{name}\" 안에 만들 폴더 이름을 입력하세요.": "Enter a name for the folder to create in \"{name}\".",
   "\"{title}\" 노트를 영구 삭제할까요? 이 작업은 되돌릴 수 없습니다.": "Permanently delete the note \"{title}\"? This can't be undone.",
   "{count}개": "{count}",
@@ -2596,5 +2595,18 @@
   "폴더 바꾸기": "Change folder",
   "폴더 골라 켜기": "Choose a folder and turn on",
   "지금 맞추기": "Update now",
-  "끄기": "Turn off"
+  "끄기": "Turn off",
+  "\"{name}\" 폴더를 휴지통으로 보낼까요? 노트는 삭제되지 않고, 지운 노트 보기에서 폴더를 복원할 수 있습니다.": "Move the folder \"{name}\" to the trash? Notes won't be deleted, and you can restore the folder from the deleted notes view.",
+  "\"{name}\" 폴더를 영구 삭제할까요? 노트는 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.": "Permanently delete the folder \"{name}\"? Notes won't be deleted. This can't be undone.",
+  "폴더 영구 삭제": "Delete folder permanently",
+  "지운 폴더": "Deleted folders",
+  "노트만 JSON으로 내려받기": "Download notes as JSON",
+  "첨부파일 없이 노트와 폴더·태그만 JSON 파일 하나로 내려받습니다. 다른 도구로 옮기거나 직접 열어 볼 때 씁니다.": "Downloads notes, folders and tags as one JSON file, without attachments. Use it to move notes to another tool or to read them directly.",
+  "JSON 내려받기": "Download JSON",
+  "JSON 내보내기 실패": "JSON export failed",
+  "금고 노트 모두 해제": "Unlock all vault notes",
+  "금고에 보관한 모든 노트의 본문을 일반 노트로 저장합니다.": "Saves the body of every note kept in the vault as a regular note.",
+  "모두 해제": "Unlock all",
+  "금고 삭제": "Delete vault",
+  "금고와 금고 비밀번호를 지웁니다. 금고에 노트나 보관 버전이 남아 있으면 지울 수 없습니다.": "Removes the vault and its password. It can't be removed while notes or kept versions remain in it."
 }

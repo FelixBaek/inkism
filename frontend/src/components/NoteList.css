@@ -207,6 +207,32 @@ section.note-list {
 .trash-retention > .list-segmented {
   flex: 1;
 }
+.trashed-notebooks > h3 {
+  margin: 0 0 4px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+.trashed-notebooks > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 132px;
+  overflow-y: auto;
+}
+.trashed-notebooks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.trashed-notebook-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .note-list .note-row.is-picked .note-row-main {
   background: var(--active);
 }
