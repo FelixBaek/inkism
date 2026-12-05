@@ -34,6 +34,7 @@ regex = { version = "1", default-features = false, features = ["std"] }
 sha2 = "0.10"
 tempfile = "3"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+htmd = "0.7"
 
 [target.'cfg(windows)'.dev-dependencies]
 inkism-pdf-export = { path = "../pdf-export" }

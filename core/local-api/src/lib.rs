@@ -21,6 +21,7 @@ pub mod file_body;
 mod clipper;
 mod export;
 mod markdown_export;
+pub mod mirror;
 mod fonts;
 mod publications;
 mod portable;
@@ -38,6 +39,7 @@ pub use attachments::UploadAccess;
 pub use upload_server::{start_upload_server, UploadServer};
 pub use clipper::Clipper;
 pub use agent::AgentApi;
+pub use mirror::{FolderPicker, Mirror};
 
 /// Request deadline. Go used a context with a 90 s timeout; engine calls that
 /// pass it kill the child, so a late answer is never read as the next one.
@@ -148,6 +150,7 @@ pub struct Handler {
     pub upload: Option<attachments::UploadAccess>,
     pub clipper: Option<Arc<clipper::Clipper>>,
     pub agent: Option<Arc<agent::AgentApi>>,
+    pub mirror: Option<Arc<mirror::Mirror>>,
     pub reminders: Option<Arc<inkism_reminders::Service>>,
     pub update: Option<Arc<app_update::Updater>>,
     /// Unsplash key file; `None` = `<database>.unsplash-key`.
@@ -219,6 +222,7 @@ impl Handler {
             (_, p) if p.starts_with("/api/unsplash/") => unsplash::serve(self, r, deadline),
             (_, "/api/clipper") => clipper::serve(self, r),
             (_, "/api/agent") => agent::settings(self, r),
+            (_, "/api/mirror") => mirror::settings(self, r),
             (_, "/api/publications") => publications::serve(self, r),
             ("GET" | "HEAD", p) if p.starts_with(attachments::PATH_PREFIX) => attachments::download(self, r),
             (_, p) if p.starts_with("/api/update/") => update::serve(self, r),
