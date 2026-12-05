@@ -4,7 +4,10 @@
 //!
 //! inkism-local-api --listen 127.0.0.1:PORT --db PATH --engine PATH
 //!   [--experimental-windowed-editor[=bool]] [--experimental-lazy-editor[=bool]]
-//!   [--initialize-encrypted] [--assets DIR]
+//!   [--initialize-encrypted] [--assets DIR] [--mirror-folder DIR]
+//!
+//! `--mirror-folder` stands in for the desktop folder picker: choosing a
+//! Markdown mirror folder in settings selects DIR.
 
 use http_body_util::BodyExt;
 use hyper::body::Incoming;
@@ -27,6 +30,7 @@ struct Options {
     windowed: bool,
     lazy: bool,
     initialize_encrypted: bool,
+    mirror_folder: Option<PathBuf>,
 }
 
 /// Go `flag` syntax: `-name value`, `--name=value`; booleans take only `=value`.
@@ -39,6 +43,7 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
         windowed: true,
         lazy: true,
         initialize_encrypted: false,
+        mirror_folder: None,
     };
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -58,7 +63,7 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
             "experimental-windowed-editor" => o.windowed = boolean(inline)?,
             "experimental-lazy-editor" => o.lazy = boolean(inline)?,
             "initialize-encrypted" => o.initialize_encrypted = boolean(inline)?,
-            "listen" | "db" | "engine" | "assets" => {
+            "listen" | "db" | "engine" | "assets" | "mirror-folder" => {
                 let value = match inline {
                     Some(v) => v,
                     None => args
@@ -69,6 +74,7 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
                     "listen" => o.listen = value,
                     "db" => o.database = value.into(),
                     "engine" => o.engine = value.into(),
+                    "mirror-folder" => o.mirror_folder = Some(value.into()),
                     _ => o.assets = value.into(),
                 }
             }
@@ -156,6 +162,8 @@ fn run(o: Options) -> local_api::Result<()> {
         handler.host = address.clone();
         handler.update = Some(Arc::clone(&update));
         handler.agent = Some(local_api::AgentApi::start(engine.clone(), None));
+        let picker = o.mirror_folder.clone().map(|folder| -> local_api::FolderPicker { Box::new(move || Ok(Some(folder.clone()))) });
+        handler.mirror = Some(local_api::Mirror::start(engine.clone(), None, picker));
         eprintln!("Development preview: http://{address}");
         serve(listener, Arc::new(handler), Arc::new(o.assets)).await
     })?;

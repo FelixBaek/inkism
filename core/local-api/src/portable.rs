@@ -12,14 +12,14 @@ use zip::{write::SimpleFileOptions, CompressionMethod, ZipWriter};
 
 const LIMIT: usize = 64 << 20;
 static SLOT: Mutex<()> = Mutex::new(());
-static ASSET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(^|[="'\t\n\x0C\r (<])(/api/attachments/[^"'\t\n\x0C\r <>\)\]]+)"#).unwrap());
-static LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(^|[="'\t\n\x0C\r (<\[])note://([A-Za-z0-9_-]+)"#).unwrap());
-fn asset_id(url:&str)->Result<&str> {
+pub(crate) static ASSET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(^|[="'\t\n\x0C\r (<])(/api/attachments/[^"'\t\n\x0C\r <>\)\]]+)"#).unwrap());
+pub(crate) static LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(^|[="'\t\n\x0C\r (<\[])note://([A-Za-z0-9_-]+)"#).unwrap());
+pub(crate) fn asset_id(url:&str)->Result<&str> {
     let id=url.strip_prefix("/api/attachments/").unwrap_or("");
     let id=id.strip_suffix("?preview=1").unwrap_or(id);
     uuid(id)?; Ok(id)
 }
-fn digest(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
+pub(crate) fn digest(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
 fn ext(format: &str) -> Result<&'static str> { match format { "markdown" => Ok("md"), "html" => Ok("html"), "text" => Ok("txt"), _ => Err("지원하지 않는 문서 형식입니다".into()) } }
 fn uuid(id: &str) -> Result<()> { if id.len() != 36 || uuid::Uuid::parse_str(id).is_err() { return Err("올바르지 않은 문서 ID입니다".into()); } Ok(()) }
 fn rewrite(source: &str, files: &BTreeMap<String, String>, assets: &BTreeMap<String, String>) -> Result<String> {
@@ -42,8 +42,8 @@ pub(crate) fn note_links(text: &str, targets: &BTreeMap<String, String>) -> Stri
 }
 /// YAML 1.2 accepts JSON scalars/flow values; escape the few code points YAML
 /// treats as line breaks or forbids, which JSON leaves raw.
-fn yaml(v: &Value) -> String { serde_json::to_string(v).unwrap_or_default().replace('\u{85}',"\\u0085").replace('\u{2028}',"\\u2028").replace('\u{2029}',"\\u2029").replace('\u{feff}',"\\ufeff") }
-fn iso(ms: &Value) -> Value {
+pub(crate) fn yaml(v: &Value) -> String { serde_json::to_string(v).unwrap_or_default().replace('\u{85}',"\\u0085").replace('\u{2028}',"\\u2028").replace('\u{2029}',"\\u2029").replace('\u{feff}',"\\ufeff") }
+pub(crate) fn iso(ms: &Value) -> Value {
     let Some(ms)=ms.as_i64() else { return Value::Null };
     let (days,rem)=(ms.div_euclid(86_400_000),ms.rem_euclid(86_400_000));
     // Civil-from-days (H. Hinnant), proleptic Gregorian UTC.

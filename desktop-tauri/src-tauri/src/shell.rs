@@ -105,6 +105,11 @@ pub fn run(session: Session) -> local_api::Result<Option<PathBuf>> {
     handler.upload = Some(uploads.access.clone());
     let agent = AgentApi::start(session.engine.clone(), session.gate.clone());
     handler.agent = Some(agent.clone());
+    let mirror_picker: local_api::FolderPicker = {
+        let app_cell = app_cell.clone();
+        Box::new(move || Ok(with_parent(rfd::FileDialog::new(), &app_cell).set_title("Markdown 미러 폴더 선택").pick_folder()))
+    };
+    handler.mirror = Some(local_api::Mirror::start(session.engine.clone(), session.gate.clone(), Some(mirror_picker)));
     let handler = Arc::new(handler);
 
     #[cfg(windows)]
