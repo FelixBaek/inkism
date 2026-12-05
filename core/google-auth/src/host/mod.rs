@@ -15,7 +15,7 @@ mod store;
 pub use recovery::{read_server_recovery, ServerRecovery};
 #[cfg(windows)]
 pub use store::windows_store;
-pub use store::{read_config, ClientConfig, FileStore, ProtectFn};
+pub use store::{read_config, register_client, ClientConfig, FileStore, ProtectFn, CLIENT_CONFIG_FILE, CLIENT_SECRET_FILE};
 
 #[derive(Debug, thiserror::Error)]
 pub enum HostError {

@@ -443,6 +443,32 @@ fn enrollment_write_failure_retry_and_partial_file() {
 }
 
 #[test]
+fn client_registration_writes_both_files_once() {
+    let invert: ProtectFn = Arc::new(|b| Ok(b.iter().map(|x| x ^ 0xff).collect()));
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("Inkism");
+    let config = folder.join(CLIENT_CONFIG_FILE);
+    let store = || FileStore::new(folder.join(CLIENT_SECRET_FILE), invert.clone(), invert.clone());
+    let (id, secret) = ("123456-synthetic.apps.googleusercontent.com", "synthetic-credential");
+    // A malformed ID or secret leaves nothing behind.
+    assert!(register_client(&config, &store(), "not-a-client-id", secret).is_err());
+    assert!(register_client(&config, &store(), id, "has space").is_err());
+    assert!(register_client(&config, &store(), id, "").is_err());
+    assert!(!folder.exists(), "rejected registration left files");
+    register_client(&config, &store(), id, secret).unwrap();
+    assert_eq!(read_config(&config).unwrap().client_id, id);
+    assert_eq!(store().load_client_secret(id).unwrap(), secret);
+    let on_disk = std::fs::read(folder.join(CLIENT_SECRET_FILE)).unwrap();
+    assert!(!on_disk.windows(secret.len()).any(|w| w == secret.as_bytes()), "plaintext secret on disk");
+    // A second registration never replaces the first, whichever file is still there.
+    let other = "654321-other.apps.googleusercontent.com";
+    assert!(register_client(&config, &store(), other, "replacement").is_err());
+    std::fs::remove_file(&config).unwrap();
+    assert!(register_client(&config, &store(), other, "replacement").is_err());
+    assert_eq!(store().load_client_secret(id).unwrap(), secret, "existing secret replaced");
+}
+
+#[test]
 fn protected_registration_credential() {
     let invert: ProtectFn = Arc::new(|b| Ok(b.iter().map(|x| x ^ 0xff).collect()));
     let dir = tempfile::tempdir().unwrap();

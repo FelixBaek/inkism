@@ -54,6 +54,42 @@ pub fn read_config(path: &Path) -> Result<ClientConfig, HostError> {
     Ok(config)
 }
 
+/// File names of a registration inside the app's settings folder.
+pub const CLIENT_CONFIG_FILE: &str = "google-client.json";
+pub const CLIENT_SECRET_FILE: &str = "google-client-secret.dpapi";
+
+/// Registers the Google desktop client: the protected secret into
+/// `secret_store`, then the public ID into `config`. An existing registration
+/// is never replaced; both files are removed by hand to register another.
+pub fn register_client(config: &Path, secret_store: &FileStore, client_id: &str, secret: &str) -> Result<(), HostError> {
+    let present = |p: &Path| !matches!(fs::symlink_metadata(p), Err(e) if e.kind() == io::ErrorKind::NotFound);
+    if present(config) || present(&secret_store.path) {
+        return Err(HostError::Failed(
+            "Google 클라이언트가 이미 등록돼 있습니다. 바꾸려면 기존 등록 파일 두 개를 먼저 지워 주세요",
+        ));
+    }
+    if !valid_client_id(client_id) {
+        return Err(HostError::Failed("Google 데스크톱 클라이언트 ID 형식이 올바르지 않습니다"));
+    }
+    if !valid_client_secret(secret) {
+        return Err(HostError::Failed("Google 클라이언트 비밀값 형식이 올바르지 않습니다"));
+    }
+    secret_store.save_client_secret(client_id, secret)?;
+    let raw = serde_json::to_vec(&serde_json::json!({ "client_id": client_id })).map_err(|_| HostError::Policy)?;
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    let written = options.open(config).and_then(|mut file| {
+        file.write_all(&raw)?;
+        file.sync_all()
+    });
+    if let Err(e) = written {
+        // Without its public ID the secret is unusable and would block the next attempt.
+        let _ = fs::remove_file(&secret_store.path);
+        return Err(HostError::Io(e));
+    }
+    read_config(config).map(|_| ())
+}
+
 #[derive(Clone)]
 pub struct FileStore {
     pub path: PathBuf,

@@ -10,6 +10,27 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
+/// `--register-google-client <client-id>`: saves the Google desktop OAuth
+/// client that the sign-in lock uses. The client secret is read from standard
+/// input, so it stays out of the command line and the process list.
+#[cfg(windows)]
+pub fn register_google_client(args: &[String], root: &Path) -> Result<(), String> {
+    use google_auth::host::{register_client, windows_store, CLIENT_CONFIG_FILE, CLIENT_SECRET_FILE};
+    use std::io::Read;
+    let [_, client_id] = args else {
+        return Err("사용법: Inkism.exe --register-google-client <클라이언트 ID> (비밀값은 표준 입력으로 넘깁니다)".into());
+    };
+    let mut secret = String::new();
+    std::io::stdin().take(2048).read_to_string(&mut secret).map_err(|_| "비밀값을 표준 입력에서 읽지 못했습니다".to_string())?;
+    let dir = root.join("Inkism");
+    register_client(&dir.join(CLIENT_CONFIG_FILE), &windows_store(dir.join(CLIENT_SECRET_FILE)), client_id, secret.trim()).map_err(|e| e.to_string())
+}
+
+#[cfg(not(windows))]
+pub fn register_google_client(_args: &[String], _root: &Path) -> Result<(), String> {
+    Err("Google 로그인 잠금은 Windows에서만 지원합니다".into())
+}
+
 /// The account-lock controller. Windows only: the policy lives in DPAPI.
 #[cfg(windows)]
 pub fn new_google_security(root: &Path) -> Option<Arc<Controller>> {
