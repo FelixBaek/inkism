@@ -27,7 +27,7 @@ inkism-windows-secrets = { path = "../runtime-core/windows-secrets" }
 
 [dev-dependencies]
 rand = "0.8"
-rsa = "0.9"
+rsa = "0.10"
 sha2 = { version = "0.10", features = ["oid"] }
 tempfile = "3"
 
