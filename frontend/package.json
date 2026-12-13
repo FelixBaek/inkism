@@ -48,7 +48,7 @@
     "@tiptap/react": "3.31.4",
     "@tiptap/starter-kit": "3.31.4",
     "@tiptap/suggestion": "3.31.4",
-    "dompurify": "^3.2.4",
+    "dompurify": "^3.5.1",
     "katex": "0.18.2",
     "mermaid": "^12.1.0",
     "pdfjs-dist": "6.4.299",
